@@ -50,6 +50,8 @@ Clean split:
 - The user is deciding which repo owns a platform contract.
 - The user is routing deployment, chart, values, Auth0, ExternalSecret, or
   ApplicationSet work.
+- The user is adding or reviewing a `PUT`, `PATCH`, ETag, or `If-Match`
+  behavior, or deciding how a V2 proxy should expose an ITX update.
 
 If the task is about coding inside an individual V2 Go service, first route to
 the owning repo. The repo-local path-scoped `<short-repo-name>-dev` skill should
@@ -282,6 +284,20 @@ If it does, the envelope design is drifting.
 
 Use `/lfx-skills:lfx` and its repo map when deciding the primary repo for an
 actual edit.
+
+## Update semantics (PUT, PATCH, ETag)
+
+Platform-wide rules for how V2 endpoints update resources. Full policy, status codes, and the Goa annotation
+guidance are in `references/update-semantics-policy.md`.
+
+- `PUT` replaces the whole writable representation. Every writable field is required unless it has an explicit clear
+  contract, and a `GET` body must be safe to send back.
+- `PATCH` merges: omitted leaves a field unchanged, and explicit empty or `null` clears it.
+- Every mutable V2-owned resource returns an ETag on `GET` and requires `If-Match` on external mutation. A stale value
+  returns `412` and a missing one returns `428`, with documented exceptions for older services.
+- A V2 proxy over ITX defines its own semantics and maps the ITX revision to the ETag. ITX keeps the revision optional
+  and bumps it on every write, so deploy ITX before the proxy.
+- An endpoint never moves between merge and replace without a version change.
 
 ## Cross-service handoff points
 

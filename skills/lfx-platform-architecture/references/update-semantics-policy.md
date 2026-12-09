@@ -80,9 +80,9 @@ Every `PUT` in a Goa design states its semantics in the method description, so t
 Example for a full-replace endpoint:
 
 ```go
-Description("Replace the resource. This is a full replacement: every writable field must be sent, and a field that " +
-    "is omitted is cleared. Send the ETag from GET in If-Match; a stale value returns 412 and a missing value " +
-    "returns 428.")
+Description("Replace the resource. This is a full replacement: every writable field must be sent, except fields " +
+    "documented as clearable, which are cleared when omitted or null. Send the ETag from GET in If-Match; a " +
+    "stale value returns 412 and a missing value returns 428.")
 ```
 
 A `PUT` that is really a merge should become a `PATCH`. If it cannot change yet, say in the description that it merges
@@ -95,6 +95,7 @@ For a new or changed `PUT` or `PATCH`:
 - The description states full replace or merge.
 - Every required field is declared required in the design, not only validated in the handler.
 - A `GET` body can be sent back unchanged.
-- `If-Match` and the ETag are headers, with `412` and `428` declared for a V2-owned resource.
+- `If-Match` and the ETag are headers. A new endpoint on a V2-owned resource declares `412` and `428`; a changed
+  existing endpoint keeps the status codes it returns today (see the note under the status table).
 - A proxy to ITX maps the ITX revision rather than inventing its own, and ITX is deployed first.
 - Nothing changes an existing endpoint between merge and replace.

@@ -11,8 +11,10 @@ description: >
   service", "new V2 service", "Heimdall vs FGA", "what owns the OpenFGA
   model", "how does query-service read resources", "how does access-check
   work", "which repo owns deployed values", or "which service consumes index
-  messages". Do not use for V2 Go service coding conventions; the owning
-  repo's path-scoped `<short-repo-name>-dev` skill should attach after routing.
+  messages". Also use when adding or reviewing a `PUT` or `PATCH` endpoint,
+  ETag or `If-Match` behavior, full-replace versus merge update semantics, or
+  how a V2 proxy should expose an ITX update. Do not use for V2 Go service
+  coding conventions; the owning repo's path-scoped `<short-repo-name>-dev` skill should attach after routing.
 allowed-tools: Read, Glob, Grep
 ---
 

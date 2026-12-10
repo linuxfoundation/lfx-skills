@@ -45,7 +45,7 @@ files and docs still hold the concrete contract for each endpoint.
 `412` also lets a client tell a stale ETag apart from a `409` "already exists" conflict.
 
 Some services predate this table and return different codes: committee-service and project-service return `409` for a
-stale revision, and project-service returns `400` for a missing one. This is deliberate. Changing it is a breaking
+stale revision and `400` for a missing one. This is deliberate. Changing it is a breaking
 change and needs a versioned contract change, so do not align it as a side effect of other work. New endpoints follow
 the table.
 
@@ -68,6 +68,25 @@ the table.
 
 An endpoint never moves from merge to replace, or from replace to merge, without a version change. Treat either move as
 a breaking change.
+
+## Known deviations
+
+These endpoints predate the policy and do not follow it. Each states its actual behavior in its Goa description. Do not
+copy them into new endpoints.
+
+- **Project base and settings `PUT`**: full replace, except that omitted `industry`, `technology` and
+  `technical_activity_type` (base) and omitted `mentorship_program_admins` and `formation_lead` (settings) keep their
+  stored values. An explicit empty list clears them.
+- **Committee settings `PUT`**: a mix of replace and merge. Writers, auditors, the chat webhook URL and the review pair
+  are merged; the review fields are tied to each other and to an import principal.
+- **Committee member `PUT`**: full replace, but omitted fields take defaults (status and `appointed_by`) and the service
+  fills in profile data.
+- **If-Match status codes**: committee and project return 409 for a stale value and 400 for a missing one, not 412 and
+  428.
+
+Callers that update these resources should fetch, change the fields they own and send the whole document back with the
+ETag from the `GET`. The platform's own clients already do this. Moving any of these endpoints to strict replace or
+`PATCH`, or to 412 and 428, is a breaking change and needs a new API version.
 
 ## Annotating a Goa PUT
 

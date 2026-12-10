@@ -190,27 +190,28 @@ Evaluate the changed code against these criteria:
   - **Token permissions** (every workflow file the diff adds or modifies). Is
     there an explicit least-privilege `permissions:` block at workflow or job
     level? A missing block has no diff line, so judge the whole file. A
-    job-level block replaces the workflow-level one, so a job passes when its
-    own block, or failing that the workflow's, is least-privilege. Rate it
-    **Critical** when the diff adds a workflow, or a job, whose token no
-    least-privilege block limits, and **Important** when the gap predates the
-    diff.
+    job-level block replaces the workflow-level one, so a job with its own block
+    is judged on that block alone, and a job with none is judged on the
+    workflow-level block. Rate it **Critical** when the diff adds a workflow, or
+    a job, whose token no least-privilege block limits, and **Important** when
+    the gap predates the diff.
   - **`pull_request_target` with an untrusted checkout**. Does the workflow
     check out the PR head under `pull_request_target`? Check added or changed
     lines, and the whole file when the diff changes the `on:` triggers, since
     a trigger change can make an unchanged checkout step exploitable.
   - **Expression injection** in a `run:` script body or an
     `actions/github-script` `script:` input. Is an attacker-controlled context
-    (`${{ github.event.* }}`, `${{ github.head_ref }}`, or a step output
-    derived from them) interpolated directly? A composite action or reusable
-    workflow cannot see what its callers pass, so treat any string `inputs.*`
-    in its scripts as untrusted (a boolean or number input cannot carry a
-    payload). Quoting
-    does not help, since GitHub expands the expression before the script runs.
-    Pass it through an `env:` variable and read it with quoted,
-    shell-appropriate syntax (`"$VAR"` in bash, `$env:VAR` in PowerShell,
-    `process.env.VAR` in `github-script`). Check added or changed lines, and
-    the whole file when the diff changes the `on:` triggers.
+    (`${{ github.event.* }}`, `${{ github.head_ref }}`, an untrusted input, or a
+    step output derived from any of them) interpolated directly? A composite
+    action or reusable workflow cannot see what its callers pass, so treat its
+    inputs as untrusted: every composite action input, since composite inputs
+    have no type and are always strings, and every `workflow_call` input except
+    one declared `type: boolean` or `type: number`. Quoting does not help, since
+    GitHub expands the expression before the script runs. Pass it through an
+    `env:` variable and read it with quoted, shell-appropriate syntax (`"$VAR"`
+    in bash, `$env:VAR` in PowerShell, `process.env.VAR` in `github-script`).
+    Check added or changed lines, and the whole file when the diff changes the
+    `on:` triggers.
 
 **Data Privacy / PII**:
 

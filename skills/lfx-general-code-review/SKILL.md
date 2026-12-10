@@ -238,14 +238,17 @@ or an action metadata file (`action.yml` or `action.yaml`), also check:
   A missing block has no diff line, so judge the whole file rather than only
   changed lines. A job-level block replaces the workflow-level one, so a job
   with its own block is judged on that block alone, and a job with none is
-  judged on the workflow-level block. Rate it **Critical** when the diff
-  causes or widens the gap, for example by adding a workflow or job with no
-  least-privilege block, by adding or widening a block at job or workflow
-  level, by removing a block so a job is left with no explicit one (whatever
-  the repo's default token setting), or by switching a trigger to one that
-  gets a broader default token, such as `pull_request` to
-  `pull_request_target`. Rate every other gap **Important**, since it is
-  existing debt the change did not create.
+  judged on the workflow-level block. Compare each job's effective token
+  before and after the diff. Rate it **Critical** when the diff is the cause: a
+  new workflow or job whose token no least-privilege block limits, an existing
+  job whose token was limited by one and no longer is, or a job whose token
+  gains permissions its steps do not need. That includes removing a
+  least-privilege block, whatever the repo's default token setting, since the
+  check asks for an explicit block, and switching to a trigger with a broader
+  default token (such as `pull_request` to `pull_request_target`) when no
+  least-privilege block limits the job. Rate it **Important** when the gap
+  predates the diff and the diff does not widen it, since that is existing debt
+  the change did not create.
 - **`pull_request_target` with an untrusted checkout**: the workflow checks
   out the PR head under `pull_request_target`. Check added or changed lines,
   and the whole file when the diff adds or changes the workflow's `on:`

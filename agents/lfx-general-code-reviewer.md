@@ -174,7 +174,7 @@ Evaluate the changed code against these criteria:
 - Are authentication and authorization properly implemented?
 - Are sensitive operations properly guarded?
 - In a workflow file (`.github/workflows/*.yml` or `.github/workflows/*.yaml`)
-  or a composite action (`action.yml` or `action.yaml`):
+  or an action metadata file (`action.yml` or `action.yaml`):
   - **Unpinned `uses:`** (added or changed lines). A tag or branch can be
     repointed to different code without notice; a SHA or digest cannot. Is a
     step-level action or a job-level reusable workflow (`jobs.<job_id>.uses:`)
@@ -183,14 +183,17 @@ Evaluate the changed code against these criteria:
     `uses: actions/checkout@<sha> # v4.1.1`. Is a Docker action
     (`uses: docker://<image>`, with or without a tag) missing an `@sha256:`
     digest? An untagged image means `:latest`. Pin to
-    `docker://<image>@sha256:<digest>`. A local reference (`uses: ./...`) is
+    `docker://<image>@sha256:<digest>`, and do the same for a Docker container
+    action's `runs.image: docker://<image>`. A local reference (`uses: ./...`) is
     exempt because it resolves to a commit already in the repo, but a
     composite action it points to gets these checks when the diff changes it.
   - **Token permissions** (every workflow file the diff adds or modifies). Is
     there an explicit least-privilege `permissions:` block at workflow or job
     level? A missing block has no diff line, so judge the whole file. Rate it
-    **Critical** when the diff adds the workflow or a job without one, and
-    **Important** when the gap predates the diff.
+    **Critical** when the diff adds a workflow, or a job, whose token no
+    `permissions:` block limits at either level (a job covered by a
+    least-privilege workflow-level block passes), and **Important** when the
+    gap predates the diff.
   - **`pull_request_target` with an untrusted checkout**. Does the workflow
     check out the PR head under `pull_request_target`? Check added or changed
     lines, and the whole file when the diff changes the `on:` triggers, since
@@ -198,7 +201,9 @@ Evaluate the changed code against these criteria:
   - **Expression injection** in a `run:` script body or an
     `actions/github-script` `script:` input. Is an attacker-controlled context
     (`${{ github.event.* }}`, `${{ github.head_ref }}`, or a `workflow_call`
-    input or step output derived from them) interpolated directly? Quoting
+    input, composite-action `inputs.*` value or step output derived from them)
+    interpolated directly? A composite action cannot see what its callers
+    pass, so treat any `inputs.*` in its scripts as untrusted. Quoting
     does not help, since GitHub expands the expression before the script runs.
     Pass it through an `env:` variable and read it with quoted,
     shell-appropriate syntax (`"$VAR"` in bash, `$env:VAR` in PowerShell,

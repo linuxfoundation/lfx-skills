@@ -212,23 +212,34 @@ cases, wrong control flow, misuse of an API's contract.
 
 **Security** — secrets, API keys, passwords or credentials in the diff;
 unvalidated or unsanitized input; injection (SQL, command, XSS); broken
-authentication or authorization; unguarded sensitive operations. In a
-`.github/workflows/*.yml` or `*.yaml` file, a `uses:` reference added or
-changed in the diff — a step-level action or a job-level call to a reusable
-workflow (`jobs.<job_id>.uses:`) — that points to an external repo pinned to a
-mutable tag (`@v4`) or branch (`@main`) instead of a full commit SHA is a
-finding — a tag can be repointed to different code by a compromised or
-malicious maintainer without notice, while a SHA is immutable; pin with a
-trailing version comment for readability, e.g.
-`uses: actions/checkout@<sha> # v4.1.1`. A local reference (`uses: ./...`)
-resolves to a commit already in the repo under review, so it's exempt. Also
-flag, when introduced or changed in the diff: a missing least-privilege
-`permissions:` block, `pull_request_target` combined with checkout of an
-untrusted PR head, and `${{ github.event.* }}` interpolated directly into a
-`run:` step's script body — GitHub expands the expression before the shell
-sees it, so quoting the interpolated text does not stop injection; the value
-must instead be passed through an `env:` variable and read with quoted,
-shell-appropriate syntax (`"$VAR"` in bash, `$env:VAR` in PowerShell).
+authentication or authorization; unguarded sensitive operations.
+
+In a `.github/workflows/*.yml` or `*.yaml` file, also check:
+
+- **Unpinned `uses:`** (added or changed lines). A tag or branch can be
+  repointed to different code by a compromised or malicious maintainer without
+  notice; a SHA or digest cannot.
+  - A step-level action or a job-level reusable workflow
+    (`jobs.<job_id>.uses:`) from an external repo on a mutable tag (`@v4`) or
+    branch (`@main`): pin to a full commit SHA with a trailing version comment,
+    e.g. `uses: actions/checkout@<sha> # v4.1.1`.
+  - A Docker action (`uses: docker://<image>:<tag>`): pin to an image digest,
+    e.g. `uses: docker://<image>@sha256:<digest>`. A Git commit SHA does not
+    apply here.
+  - A local reference (`uses: ./...`) resolves to a commit already in the repo
+    under review, so it is exempt.
+- **Token permissions** (every workflow file the diff adds or modifies). Check
+  for an explicit least-privilege `permissions:` block at workflow or job
+  level. A missing block has no diff line, so judge the whole file rather than
+  only changed lines.
+- **`pull_request_target` with an untrusted checkout** (added or changed
+  lines): the workflow checks out the PR head under `pull_request_target`.
+- **Expression injection in `run:`** (added or changed lines):
+  `${{ github.event.* }}` interpolated directly into a `run:` script body.
+  GitHub expands the expression before the shell sees it, so quoting the
+  interpolated text does not stop injection. Pass the value through an `env:`
+  variable and read it with quoted, shell-appropriate syntax (`"$VAR"` in bash,
+  `$env:VAR` in PowerShell).
 
 **Data privacy and PII** — real user data in a log, fixture, sample or docs
 example; persisted outside a contract-owned field; or a change that weakens

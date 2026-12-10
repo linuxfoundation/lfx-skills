@@ -45,7 +45,7 @@ files and docs still hold the concrete contract for each endpoint.
 `412` also lets a client tell a stale ETag apart from a `409` "already exists" conflict.
 
 Some services predate this table and return different codes: committee-service and project-service return `409` for a
-stale revision, and project-service returns `400` for a missing one. This is deliberate. Changing it is a breaking
+stale revision and `400` for a missing one. This is deliberate. Changing it is a breaking
 change and needs a versioned contract change, so do not align it as a side effect of other work. New endpoints follow
 the table.
 

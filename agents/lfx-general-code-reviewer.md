@@ -173,25 +173,37 @@ Evaluate the changed code against these criteria:
 - Are there SQL injection, XSS, or other injection vulnerabilities?
 - Are authentication and authorization properly implemented?
 - Are sensitive operations properly guarded?
-- In a `.github/workflows/*.yml` or `*.yaml` file:
-  - **Unpinned `uses:`** (added or changed lines). Is a step-level action or a
-    job-level reusable workflow (`jobs.<job_id>.uses:`) from an external repo
-    on a mutable tag (`@v4`) or branch (`@main`)? Pin to a full commit SHA with
-    a trailing version comment, e.g. `uses: actions/checkout@<sha> # v4.1.1`.
-    Is a Docker action (`uses: docker://<image>:<tag>`) on a mutable tag? Pin
-    to an image digest, `docker://<image>@sha256:<digest>`. A local reference
-    (`uses: ./...`) is exempt.
+- In a workflow file (`.github/workflows/*.yml` or `.github/workflows/*.yaml`)
+  or a composite action (`action.yml` or `action.yaml`):
+  - **Unpinned `uses:`** (added or changed lines). A tag or branch can be
+    repointed to different code without notice; a SHA or digest cannot. Is a
+    step-level action or a job-level reusable workflow (`jobs.<job_id>.uses:`)
+    from an external repo on a mutable tag (`@v4`) or branch (`@main`)? Pin to
+    a full commit SHA with a trailing version comment, e.g.
+    `uses: actions/checkout@<sha> # v4.1.1`. Is a Docker action
+    (`uses: docker://<image>`, with or without a tag) missing an `@sha256:`
+    digest? An untagged image means `:latest`. Pin to
+    `docker://<image>@sha256:<digest>`. A local reference (`uses: ./...`) is
+    exempt because it resolves to a commit already in the repo, but a
+    composite action it points to gets these checks when the diff changes it.
   - **Token permissions** (every workflow file the diff adds or modifies). Is
     there an explicit least-privilege `permissions:` block at workflow or job
-    level? A missing block has no diff line, so judge the whole file.
-  - **`pull_request_target` with an untrusted checkout** (added or changed
-    lines). Does the workflow check out the PR head under
-    `pull_request_target`?
-  - **Expression injection in `run:`** (added or changed lines). Is
-    `${{ github.event.* }}` interpolated directly into a `run:` script body?
-    Quoting does not help, since GitHub expands the expression before the shell
-    sees it. Pass it through an `env:` variable and read it with quoted,
-    shell-appropriate syntax (`"$VAR"` in bash, `$env:VAR` in PowerShell).
+    level? A missing block has no diff line, so judge the whole file. Rate it
+    **Critical** when the diff adds the workflow or a job without one, and
+    **Important** when the gap predates the diff.
+  - **`pull_request_target` with an untrusted checkout**. Does the workflow
+    check out the PR head under `pull_request_target`? Check added or changed
+    lines, and the whole file when the diff changes the `on:` triggers, since
+    a trigger change can make an unchanged checkout step exploitable.
+  - **Expression injection** in a `run:` script body or an
+    `actions/github-script` `script:` input. Is an attacker-controlled context
+    (`${{ github.event.* }}`, `${{ github.head_ref }}`, or a `workflow_call`
+    input or step output derived from them) interpolated directly? Quoting
+    does not help, since GitHub expands the expression before the script runs.
+    Pass it through an `env:` variable and read it with quoted,
+    shell-appropriate syntax (`"$VAR"` in bash, `$env:VAR` in PowerShell,
+    `process.env.VAR` in `github-script`). Check added or changed lines, and
+    the whole file when the diff changes the `on:` triggers.
 
 **Data Privacy / PII**:
 

@@ -214,7 +214,8 @@ cases, wrong control flow, misuse of an API's contract.
 unvalidated or unsanitized input; injection (SQL, command, XSS); broken
 authentication or authorization; unguarded sensitive operations.
 
-In a `.github/workflows/*.yml` or `*.yaml` file, also check:
+In a workflow file (`.github/workflows/*.yml` or `.github/workflows/*.yaml`)
+or a composite action (`action.yml` or `action.yaml`), also check:
 
 - **Unpinned `uses:`** (added or changed lines). A tag or branch can be
   repointed to different code by a compromised or malicious maintainer without
@@ -223,23 +224,34 @@ In a `.github/workflows/*.yml` or `*.yaml` file, also check:
     (`jobs.<job_id>.uses:`) from an external repo on a mutable tag (`@v4`) or
     branch (`@main`): pin to a full commit SHA with a trailing version comment,
     e.g. `uses: actions/checkout@<sha> # v4.1.1`.
-  - A Docker action (`uses: docker://<image>:<tag>`): pin to an image digest,
-    e.g. `uses: docker://<image>@sha256:<digest>`. A Git commit SHA does not
-    apply here.
+  - A Docker action (`uses: docker://<image>`, with or without a tag) that has
+    no `@sha256:` digest: an untagged image means `:latest`, which is just as
+    mutable. Pin to an image digest, e.g.
+    `uses: docker://<image>@sha256:<digest>`. A Git commit SHA does not apply
+    here.
   - A local reference (`uses: ./...`) resolves to a commit already in the repo
-    under review, so it is exempt.
+    under review, so it is exempt. A composite action it points to gets these
+    checks on its own lines when the diff changes it.
 - **Token permissions** (every workflow file the diff adds or modifies). Check
   for an explicit least-privilege `permissions:` block at workflow or job
   level. A missing block has no diff line, so judge the whole file rather than
-  only changed lines.
-- **`pull_request_target` with an untrusted checkout** (added or changed
-  lines): the workflow checks out the PR head under `pull_request_target`.
-- **Expression injection in `run:`** (added or changed lines):
-  `${{ github.event.* }}` interpolated directly into a `run:` script body.
-  GitHub expands the expression before the shell sees it, so quoting the
-  interpolated text does not stop injection. Pass the value through an `env:`
-  variable and read it with quoted, shell-appropriate syntax (`"$VAR"` in bash,
-  `$env:VAR` in PowerShell).
+  only changed lines. Rate it **Critical** when the diff adds the workflow or
+  a job without one, and **Important** when the gap predates the diff, since
+  that is existing debt the change did not create.
+- **`pull_request_target` with an untrusted checkout**: the workflow checks
+  out the PR head under `pull_request_target`. Check added or changed lines,
+  and the whole file when the diff adds or changes the workflow's `on:`
+  triggers, since a trigger change can make an unchanged checkout step
+  exploitable.
+- **Expression injection** in a `run:` script body or an
+  `actions/github-script` `script:` input: an attacker-controlled context
+  interpolated directly, such as `${{ github.event.* }}`, `${{ github.head_ref }}`,
+  or a `workflow_call` input or step output derived from them. GitHub expands
+  the expression before the script runs, so quoting the interpolated text does
+  not stop injection. Pass the value through an `env:` variable and read it
+  with quoted, shell-appropriate syntax (`"$VAR"` in bash, `$env:VAR` in
+  PowerShell, `process.env.VAR` in `github-script`). Check added or changed
+  lines, and the whole file when the diff changes the `on:` triggers.
 
 **Data privacy and PII** — real user data in a log, fixture, sample or docs
 example; persisted outside a contract-owned field; or a change that weakens

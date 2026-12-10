@@ -64,72 +64,70 @@ implementation recipes; they hand off to the owning repo for detail.
 | `/lfx-skills:lfx-object-store-design`   | Add object storage capability to a service: S3-compatible code patterns, upload/download API shapes, Helm credential modes, nats-s3 + nginx-s3-gateway local stack, `CDN_URL_PREFIX` contract. |
 | `/lfx-skills:lfx-object-store-ops`      | Provision object storage backends (private S3 + CloudFront OAC + IRSA) in `lfx-v2-opentofu`. For linuxfoundation org members.                                                                  |
 
-### Workflow skills (8)
+### Workflow skills (10)
 
 Cross-repo developer workflows that apply across every LFX repo.
 
-| Skill                                      | Purpose                                                                                                                                                                      |
-|--------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `/lfx-skills:lfx-setup`                    | Environment setup for any LFX repo (Angular or Go). Prerequisites, clone, install, env vars, dev server.                                                                     |
-| `/lfx-skills:lfx-git-setup`                | Interactive DCO sign-off plus GPG-signed commit setup. Required for all LFX repos.                                                                                           |
-| `/lfx-skills:lfx-pr-catchup`               | Morning PR catch-up dashboard: unresolved comments, status changes, stale PRs, approved-but-not-merged across all your open PRs.                                             |
-| `/lfx-skills:lfx-pr-resolve`               | Address PR review comments, post follow-up summary, dismiss stale "changes requested" reviews, re-request review.                                                            |
-| `/lfx-skills:lfx-test-journey`             | Combine feature branches across repos into git worktrees for end-to-end journey testing.                                                                                     |
-| `/lfx-skills:lfx-snowflake-access`         | Request Snowflake access or service accounts via the `lfx-snowflake-terraform` repo.                                                                                         |
-| `/lfx-skills:lfx-cdp-snowflake-connectors` | Scaffold a CDP snowflake-connector data source in `crowd.dev`; retained centrally from `main`.                                                                               |
-| `/lfx-skills:lfx-data-engineer`            | Generate PR-ready dbt models, SQL transformations, and tests for `lf-dbt`, including medallion architecture, sqlfluff conventions, macros, and validation workflow guidance. |
+| Skill | Purpose |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/lfx-skills:lfx-setup` | Environment setup for any LFX repo (Angular or Go). Prerequisites, clone, install, env vars, dev server. |
+| `/lfx-skills:lfx-git-setup` | Interactive DCO sign-off plus GPG-signed commit setup. Required for all LFX repos. |
+| `/lfx-skills:lfx-pr-catchup` | Morning PR catch-up dashboard: unresolved comments, status changes, stale PRs, approved-but-not-merged across all your open PRs. |
+| `/lfx-skills:lfx-pr-resolve` | Address PR feedback, respond and resolve threads, refresh reviews, then offer up to 2 opt-in monitoring rounds for new or unresolved feedback. |
+| `/lfx-skills:lfx-test-journey` | Combine feature branches across repos into git worktrees for end-to-end journey testing. |
+| `/lfx-skills:lfx-snowflake-access` | Request Snowflake access or service accounts via the `lfx-snowflake-terraform` repo. |
+| `/lfx-skills:lfx-cdp-snowflake-connectors` | Scaffold a CDP snowflake-connector data source in `crowd.dev`; retained centrally from `main`. |
+| `/lfx-skills:lfx-data-engineer` | Generate PR-ready dbt models, SQL transformations, and tests for `lf-dbt`, including medallion architecture, sqlfluff conventions, macros, and validation workflow guidance. |
+| `/lfx-skills:lfx-security-engineer` | Security review for LFX repos: OWASP Top 10 scan, auth/authz review, secret detection, Terraform audit, migration safety. Use before PRs touching auth, permissions, or data handling. |
+| `/lfx-skills:lfx-megalinter` | MegaLinter rollout, version pinning, linter failure fixes, Go toolchain vs MegaLinter bundled Go (`GOTOOLCHAIN=auto`), and stale CVE suppression cleanup. |
 
-### Local review skills (2)
+### Pre-PR review (1)
 
-Author-side, pre-PR review that runs on your machine and stops at PR-open.
-Reviewers may read GitHub and fetch, but never write GitHub state: no comment,
-review, check, status, label or approval, and no gate or merge.
+The local review lifecycle every LFX repo runs before opening a PR, in one
+place. A repo adopts it with the short block in
+[`docs/pre-pr-review-block.md`](docs/pre-pr-review-block.md): a pointer to the
+skill, the sequence that follows it (the repo's preflight, then the PR), the
+two rules worth repeating in place, and the repo's two values (its
+knowledge-base review skill, which the skill reads, and its preflight).
 
-| Skill                          | Purpose                                                                                                                                                                                                                            |
-|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `/lfx-skills:lfx-local-review` | Run the review trio on the current repo — the general reviewer plus the repo's own code and learnings reviewers — on headless Pi when available, Claude subagents otherwise. Reviews the newest commit and runs in the background. |
-| `lfx-general-code-review`      | The general review method itself: correctness, security, data privacy, error handling, simplicity, naming, DRY, testing, performance, style. Loaded by the review trio in either harness. Not invoked by hand.                     |
+| Skill                              | Purpose                                                                                                                                                                                                                                         |
+|------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `/lfx-skills:lfx-pre-pr-review`    | One review round of the whole branch right before the PR: general, security and knowledge-base reviewers in parallel, then all accepted findings in one fix commit. Preflight and the PR follow per the repo's block; no local reviews after.   |
 
-Pi is what makes this **cross-model** — the same skills, judged by a different
-model. Without it the trio still runs, on three Claude Opus subagents, and the
-host says plainly that this is not the cross-model check. It is not called a
-*same-model* review either: the subagents are explicitly Opus while the session
-hosting them may be a different model.
+It launches `/lfx-skills:lfx-general-code-review` (below) and
+`/lfx-skills:lfx-security-engineer` (above) beside the repo's own
+knowledge-base reviewer.
 
-#### Setting up the Pi reviewers
+### Review lifecycle skills (2)
 
-We added Pi to get **model diversity from the Copilot seat you already have**:
-the reviewers run on GPT-5.6 Sol through that seat — no new subscription or
-API key — so a second model family checks the work; a model reviewing its own
-output shares its own blind spots. Copilot meters premium-model usage against
-the seat's allowance, so review runs draw on it like any other Copilot use.
+The earlier central lifecycle and the general review method. The lifecycle
+skill is kept for repos that have not yet adopted `/lfx-skills:lfx-pre-pr-review`
+and is removed once they all have.
 
-1. **Install Pi**: `npm install -g @earendil-works/pi-coding-agent`
-2. **Authenticate with GitHub Copilot**: run `pi`, then `/login` and choose
-   **GitHub Copilot** in the provider picker, completing login with your
-   Copilot-enabled GitHub account. (Pick Copilot specifically — a different
-   provider produces a working Pi that the launcher still rejects for the
-   wrong model.)
-3. **Enable the model**: inside Pi, open the model selector with `/model` and
-   enable **GPT-5.6 Sol** so it shows up in `/scoped-models`. The launcher
-   pins `github-copilot/gpt-5.6-sol`; `pi --list-models github-copilot`
-   confirms your seat serves it, and a seat that doesn't reports
-   `PI_MODEL_UNAVAILABLE` and the trio falls back to Claude.
+| Skill | Purpose |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/lfx-skills:lfx-local-review` | The earlier central review lifecycle: local pre-PR review and Post-PR iteration, end to end, for repos that have not yet adopted the pre-PR review block. Those repos point at it rather than describing it. |
+| `/lfx-skills:lfx-general-code-review` | The general review method itself: correctness, security, data privacy, error handling, simplicity, naming, DRY, testing, performance, style — and the target repo's own written conventions, rules and checklists, read from that repo. Loaded by the `general` reviewer of `/lfx-skills:lfx-pre-pr-review`. Not invoked by hand. |
 
-Local review is currently enabled in **`lfx-v2-newsletter-service`,
-`lfx-v2-meeting-service`, `lfx-v2-campaign-service`, and
-`lfx-v2-committee-service`** — the repos whose `main` carries the two repo
-reviewer skills below.
+What follows documents the **earlier lifecycle only**; a repo starting today
+uses `/lfx-skills:lfx-pre-pr-review` above instead.
+The lifecycle itself is deliberately **not** described here — it lives in one
+place, and a second account of it in this README would be a copy to drift from.
+Repos still on it read
+[`skills/lfx-local-review/SKILL.md`](skills/lfx-local-review/SKILL.md) for
+the lifecycle, and
+[`references/ownership-and-adoption.md`](skills/lfx-local-review/references/ownership-and-adoption.md)
+for who owns what, the declaration such a repo carries, and how its two
+repo-owned reviewer skills are written.
 
-The repo under review owns its own two reviewer skills at
-`.claude/skills/local-code-review/SKILL.md` and
-`.claude/skills/local-learnings-review/SKILL.md`; a repo without them is not set
-up for local review. See
-[`references/repo-brains.md`](skills/lfx-local-review/references/repo-brains.md)
-to author them, and
-[`references/pi-setup.md`](skills/lfx-local-review/references/pi-setup.md) for
-the full Pi setup detail (readiness checks, model/provider overrides, thinking
-levels).
+A repo on the earlier lifecycle declares it with one
+`## Review lifecycle configuration` section in its own `CLAUDE.md`: a sentence
+loading `/lfx-skills:lfx-local-review`, then five values — its two reviewer
+skills, its two non-fixing checks, and its Post-PR extension or `none`.
+This plugin holds no per-repo mapping; a repo without a valid declaration is
+not on that lifecycle, which fails closed rather than reviewing it. Which repos
+are still on it is not recorded here — ask the repo, not this README. Migrating
+off it means replacing the declaration with the pre-PR review block above.
 
 ### Platform skill (1)
 
@@ -139,9 +137,14 @@ levels).
 
 ### Reviewer agents (13)
 
-Post-commit code reviewers that LFX repos invoke after every pre-PR commit. Launched in parallel as subagents via the
-`Agent` tool. The general reviewer is repo-agnostic; repo-specific reviewers are packaged centrally for runtime
-availability but read their owning repo's `CLAUDE.md`, local skills, docs, contracts, and code.
+Post-commit code reviewers launched in parallel as subagents via the `Agent` tool. The general reviewer is
+repo-agnostic; repo-specific reviewers are packaged centrally for runtime availability but read their owning repo's
+`CLAUDE.md`, local skills, docs, contracts, and code.
+
+These named agents are **compatibility tooling for repos that have not adopted the central review lifecycle**, and for
+callers that still invoke them directly. `/lfx-skills:lfx-local-review` does not use them for a repo with a
+valid declaration: there, the only reviewer that comes from this plugin is the central general review skill, and the two
+repo-specific reviewers are repo-owned and loaded by name from the repo itself. They are kept, not deprecated.
 
 | Agent                                                  | Purpose                                                                                                                                                    |
 |--------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -185,7 +188,14 @@ prompt under `agents/` for the exact invocation contract.
 │   │   └── references/          # dbt setup, style, macros, testing, debugging
 │   ├── lfx-object-store-design/
 │   ├── lfx-object-store-ops/
-│   └── lfx-v2-ticket-writer/
+│   ├── lfx-security-engineer/   # OWASP scan + security review
+│   ├── lfx-megalinter/          # MegaLinter rollout and CI lint/scan fixes
+│   │   └── references/          # Go toolchain, linter fixes, adjacent CI fixes
+│   ├── lfx-v2-ticket-writer/
+│   ├── lfx-pre-pr-review/       # the pre-PR review lifecycle, one home
+│   ├── lfx-local-review/        # earlier central lifecycle, kept until every repo has adopted the above
+│   │   └── references/          # the ownership and adoption contract
+│   └── lfx-general-code-review/ # the general review method lfx-pre-pr-review launches
 ├── agents/
 │   ├── lfx-committee-service-code-reviewer.md
 │   ├── lfx-committee-service-learnings-reviewer.md
@@ -200,7 +210,7 @@ prompt under `agents/` for the exact invocation contract.
 │   ├── lfx-project-service-learnings-reviewer.md
 │   ├── lfx-self-serve-code-reviewer.md
 │   └── lfx-self-serve-learnings-reviewer.md
-├── docs/                        # plugin docs (platform install, tool mapping)
+├── docs/                        # plugin docs (platform install, tool mapping, pre-PR review block)
 ├── install.sh                   # Agent Skills installer (Codex etc. → ~/.agents/skills)
 ├── update.sh                    # re-sync Agent Skills symlinks after a pull
 ├── uninstall.sh                 # remove LFX Agent Skills symlinks

@@ -189,21 +189,23 @@ Evaluate the changed code against these criteria:
     composite action it points to gets these checks when the diff changes it.
   - **Token permissions** (every workflow file the diff adds or modifies). Is
     there an explicit least-privilege `permissions:` block at workflow or job
-    level? A missing block has no diff line, so judge the whole file. Rate it
+    level? A missing block has no diff line, so judge the whole file. A
+    job-level block replaces the workflow-level one, so a job passes when its
+    own block, or failing that the workflow's, is least-privilege. Rate it
     **Critical** when the diff adds a workflow, or a job, whose token no
-    `permissions:` block limits at either level (a job covered by a
-    least-privilege workflow-level block passes), and **Important** when the
-    gap predates the diff.
+    least-privilege block limits, and **Important** when the gap predates the
+    diff.
   - **`pull_request_target` with an untrusted checkout**. Does the workflow
     check out the PR head under `pull_request_target`? Check added or changed
     lines, and the whole file when the diff changes the `on:` triggers, since
     a trigger change can make an unchanged checkout step exploitable.
   - **Expression injection** in a `run:` script body or an
     `actions/github-script` `script:` input. Is an attacker-controlled context
-    (`${{ github.event.* }}`, `${{ github.head_ref }}`, or a `workflow_call`
-    input, composite-action `inputs.*` value or step output derived from them)
-    interpolated directly? A composite action cannot see what its callers
-    pass, so treat any `inputs.*` in its scripts as untrusted. Quoting
+    (`${{ github.event.* }}`, `${{ github.head_ref }}`, or a step output
+    derived from them) interpolated directly? A composite action or reusable
+    workflow cannot see what its callers pass, so treat any string `inputs.*`
+    in its scripts as untrusted (a boolean or number input cannot carry a
+    payload). Quoting
     does not help, since GitHub expands the expression before the script runs.
     Pass it through an `env:` variable and read it with quoted,
     shell-appropriate syntax (`"$VAR"` in bash, `$env:VAR` in PowerShell,

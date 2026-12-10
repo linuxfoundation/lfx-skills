@@ -192,12 +192,14 @@ Evaluate the changed code against these criteria:
     level? A missing block has no diff line, so judge the whole file. A
     job-level block replaces the workflow-level one, so a job with its own block
     is judged on that block alone, and a job with none is judged on the
-    workflow-level block. Rate it **Critical** when the diff creates or widens
-    the gap: it adds a workflow or job whose token no least-privilege block
-    limits, or it adds, widens or removes a block, at job or workflow level, so
-    that an existing job's token gains permissions its steps do not need. Rate
-    it **Important** when the gap predates the diff and the diff does not widen
-    it, since that is existing debt the change did not create.
+    workflow-level block. Rate it **Critical** when the diff causes or widens
+    the gap, for example by adding a workflow or job with no least-privilege
+    block, by adding or widening a block at job or workflow level, by removing
+    a block so a job is left with no explicit one (whatever the repo's default
+    token setting), or by switching a trigger to one that gets a broader
+    default token, such as `pull_request` to `pull_request_target`. Rate every
+    other gap **Important**, since it is existing debt the change did not
+    create.
   - **`pull_request_target` with an untrusted checkout**. Does the workflow
     check out the PR head under `pull_request_target`? Check added or changed
     lines, and the whole file when the diff changes the `on:` triggers, since

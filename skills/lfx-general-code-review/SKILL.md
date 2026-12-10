@@ -243,11 +243,11 @@ or an action metadata file (`action.yml` or `action.yaml`), also check:
   new workflow or job whose token no least-privilege block limits, an existing
   job whose token was limited by one and no longer is, or a job whose token
   gains permissions its steps do not need. That includes removing a
-  least-privilege block, whatever the repo's default token setting, since the
-  check asks for an explicit block, and switching to a trigger with a broader
-  default token (such as `pull_request` to `pull_request_target`) when no
-  least-privilege block limits the job. Rate it **Important** when the gap
-  predates the diff and the diff does not widen it, since that is existing debt
+  least-privilege block so a job is left with no explicit one at either level,
+  whatever the repo's default token setting, since the check asks for an
+  explicit block, and switching to a trigger with a broader default token (such
+  as `pull_request` to `pull_request_target`) when no least-privilege block
+  limits the job. Rate every other gap **Important**; most are existing debt
   the change did not create.
 - **`pull_request_target` with an untrusted checkout**: the workflow checks
   out the PR head under `pull_request_target`. Check added or changed lines,

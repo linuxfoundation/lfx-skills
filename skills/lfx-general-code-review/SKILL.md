@@ -238,10 +238,11 @@ or an action metadata file (`action.yml` or `action.yaml`), also check:
   A missing block has no diff line, so judge the whole file rather than only
   changed lines. A job-level block replaces the workflow-level one, so a job
   with its own block is judged on that block alone, and a job with none is
-  judged on the workflow-level block. Rate it **Critical** when the diff adds a
-  workflow, or a job, whose token no least-privilege block limits, and
-  **Important** when the gap predates the diff, since that is existing debt the
-  change did not create.
+  judged on the workflow-level block. Rate it **Critical** when the diff
+  creates the gap: it adds a workflow or job whose token no least-privilege
+  block limits, or it widens or removes a block so that an existing job's token
+  is no longer least-privilege. Rate it **Important** when the gap predates the
+  diff, since that is existing debt the change did not create.
 - **`pull_request_target` with an untrusted checkout**: the workflow checks
   out the PR head under `pull_request_target`. Check added or changed lines,
   and the whole file when the diff adds or changes the workflow's `on:`

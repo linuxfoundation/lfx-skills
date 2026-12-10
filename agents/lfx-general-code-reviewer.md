@@ -192,9 +192,10 @@ Evaluate the changed code against these criteria:
     level? A missing block has no diff line, so judge the whole file. A
     job-level block replaces the workflow-level one, so a job with its own block
     is judged on that block alone, and a job with none is judged on the
-    workflow-level block. Rate it **Critical** when the diff adds a workflow, or
-    a job, whose token no least-privilege block limits, and **Important** when
-    the gap predates the diff.
+    workflow-level block. Rate it **Critical** when the diff creates the gap:
+    it adds a workflow or job whose token no least-privilege block limits, or
+    it widens or removes a block so that an existing job's token is no longer
+    least-privilege. Rate it **Important** when the gap predates the diff.
   - **`pull_request_target` with an untrusted checkout**. Does the workflow
     check out the PR head under `pull_request_target`? Check added or changed
     lines, and the whole file when the diff changes the `on:` triggers, since

@@ -176,6 +176,21 @@ the fix commit, not on anything committed after it. Return to the repo's
 `## Pre-PR review` section for what comes next. This skill is not loaded
 again for this branch.
 
+## Architecture document
+
+Check whether the branch adds or changes `docs/architecture.md`
+(`git diff --name-only <base_sha>..HEAD`). If it does, tell the developer
+before the PR opens:
+
+- Open the PR with the `architecture-review` label
+  (`gh pr create --label architecture-review`).
+- Prefer a PR that contains only `docs/architecture.md`. If the branch also
+  changes other files, suggest splitting the document into its own PR.
+- See `/lfx-skills:lfx-architecture-review` for what the document must
+  contain and how the review runs.
+
+This is advice, not a review: it adds no reviewer and no commit.
+
 ## Hard rules
 
 - One round, whole branch, before the PR. Nothing after individual commits.

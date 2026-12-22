@@ -36,6 +36,9 @@ Clean split:
   formatting, and linting.
 - Owning repos: concrete implementation truth, contracts, subjects, payloads,
   chart values, and domain behavior.
+- `/lfx-skills:lfx-architecture-review`: requesting architecture review for a
+  change that crosses component boundaries, and what the service's
+  `docs/architecture.md` must contain.
 
 ## When to invoke
 

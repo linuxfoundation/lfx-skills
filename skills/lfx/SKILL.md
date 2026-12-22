@@ -240,7 +240,7 @@ stand-in, since design skills explicitly exclude provisioning work.
 
 ## Workflow skills (this plugin)
 
-Ten workflow skills ship alongside the architecture skills in this same
+Eleven workflow skills ship alongside the architecture skills in this same
 `lfx-skills` plugin. Forward to them by name when relevant.
 
 | Topic                                | Skill                                      |
@@ -255,6 +255,7 @@ Ten workflow skills ship alongside the architecture skills in this same
 | Security review before merging       | `/lfx-skills:lfx-security-engineer`        |
 | MegaLinter and CI lint/scan failures | `/lfx-skills:lfx-megalinter`               |
 | Pre-PR review round, before a PR     | `/lfx-skills:lfx-pre-pr-review`            |
+| Architecture review and `docs/architecture.md` | `/lfx-skills:lfx-architecture-review` |
 
 **Pre-PR review has two routes, decided by the repo, not by this table.** A
 repo whose root `CLAUDE.md` carries a `## Pre-PR review` section runs

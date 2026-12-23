@@ -70,11 +70,11 @@ Launch **one independent subagent per reviewer**, all at once, each with
 reviewers always run on Opus, whatever model this main session runs on),
 `run_in_background: true`:
 
-| Reviewer | Loads, with the Skill tool | Covers |
-| --- | --- | --- |
-| general | `/lfx-skills:lfx-general-code-review` | correctness, quality, and this repo's written conventions, style and rules |
-| security | `/lfx-skills:lfx-security-engineer` | OWASP, auth/authz, secrets, input handling, migrations, infra config |
-| kb | the repo's `KB review skill` value | empirical patterns from this repo's `docs/reviews/knowledge-base/` |
+| Reviewer | Loads, with the Skill tool            | Covers                                                                     |
+|----------|---------------------------------------|----------------------------------------------------------------------------|
+| general  | `/lfx-skills:lfx-general-code-review` | correctness, quality, and this repo's written conventions, style and rules |
+| security | `/lfx-skills:lfx-security-engineer`   | OWASP, auth/authz, secrets, input handling, migrations, infra config       |
+| kb       | the repo's `KB review skill` value    | empirical patterns from this repo's `docs/reviews/knowledge-base/`         |
 
 Skip the `kb` row only when the value is `none`. Never merge two roles into
 one subagent, and never let one subagent load two of these skills.

@@ -243,19 +243,19 @@ stand-in, since design skills explicitly exclude provisioning work.
 Eleven workflow skills ship alongside the architecture skills in this same
 `lfx-skills` plugin. Forward to them by name when relevant.
 
-| Topic                                | Skill                                      |
-|--------------------------------------|--------------------------------------------|
-| Onboarding and first-time setup      | `/lfx-skills:lfx-setup`                    |
-| DCO and GPG signing                  | `/lfx-skills:lfx-git-setup`                |
-| Cross-repo personal PR dashboard     | `/lfx-skills:lfx-pr-catchup`               |
-| Single-PR feedback and monitoring    | `/lfx-skills:lfx-pr-resolve`               |
-| Local multi-branch journey worktrees | `/lfx-skills:lfx-test-journey`             |
-| Snowflake access requests            | `/lfx-skills:lfx-snowflake-access`         |
-| CDP Snowflake connector scaffolding  | `/lfx-skills:lfx-cdp-snowflake-connectors` |
-| Security review before merging       | `/lfx-skills:lfx-security-engineer`        |
-| MegaLinter and CI lint/scan failures | `/lfx-skills:lfx-megalinter`               |
-| Pre-PR review round, before a PR     | `/lfx-skills:lfx-pre-pr-review`            |
-| Architecture review and `docs/architecture.md` | `/lfx-skills:lfx-architecture-review` |
+| Topic                                          | Skill                                      |
+|------------------------------------------------|--------------------------------------------|
+| Onboarding and first-time setup                | `/lfx-skills:lfx-setup`                    |
+| DCO and GPG signing                            | `/lfx-skills:lfx-git-setup`                |
+| Cross-repo personal PR dashboard               | `/lfx-skills:lfx-pr-catchup`               |
+| Single-PR feedback and monitoring              | `/lfx-skills:lfx-pr-resolve`               |
+| Local multi-branch journey worktrees           | `/lfx-skills:lfx-test-journey`             |
+| Snowflake access requests                      | `/lfx-skills:lfx-snowflake-access`         |
+| CDP Snowflake connector scaffolding            | `/lfx-skills:lfx-cdp-snowflake-connectors` |
+| Security review before merging                 | `/lfx-skills:lfx-security-engineer`        |
+| MegaLinter and CI lint/scan failures           | `/lfx-skills:lfx-megalinter`               |
+| Pre-PR review round, before a PR               | `/lfx-skills:lfx-pre-pr-review`            |
+| Architecture review and `docs/architecture.md` | `/lfx-skills:lfx-architecture-review`      |
 
 **Pre-PR review has two routes, decided by the repo, not by this table.** A
 repo whose root `CLAUDE.md` carries a `## Pre-PR review` section runs

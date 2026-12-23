@@ -139,10 +139,12 @@ Where they apply, also cover:
 
 Use these component terms, and define any other term the first time it
 appears: a *single-page app (SPA)* authenticates the user from the browser
-with PKCE, and its *backend-for-frontend (BFF)* holds no tokens or session. A
-*server-side-rendered (SSR) app* authenticates the browser to its *UI
-backend* with a cookie, and the UI backend holds the user's tokens. A
-*backend service* is a REST API behind the gateway.
+with PKCE, and its *backend-for-frontend (BFF)* holds no user tokens or
+session. The BFF may hold its own machine credentials for limited calls; show
+them like any other outbound connection. A *server-side-rendered (SSR) app*
+authenticates the browser to its *UI backend* with a cookie, and the UI
+backend holds the user's tokens. A *backend service* is a REST API behind the
+gateway.
 
 ### Skeleton
 
@@ -175,12 +177,12 @@ flowchart LR
     c1 -- "protocol / subject; authn; authz" --> h
     h -- "machine client; scopes" --> api
     w -- "credential; scopes" --> ext
-    w -. "planned" .-> db
+    w -. "planned; credential; authz" .-> db
 ```
 
 ## Integrations
-| System | Direction | Purpose | Authentication / authorization | Status |
-| --- | --- | --- | --- | --- |
+| System | Direction | Purpose | Protocol / subject | Authentication / authorization | Status |
+| --- | --- | --- | --- | --- | --- |
 
 ## <Non-trivial flow>
 Sequence diagram, plus ordering, retry and failure rules.

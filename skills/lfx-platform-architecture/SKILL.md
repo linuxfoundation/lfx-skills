@@ -36,6 +36,9 @@ Clean split:
   formatting, and linting.
 - Owning repos: concrete implementation truth, contracts, subjects, payloads,
   chart values, and domain behavior.
+- `/lfx-skills:lfx-architecture-review`: requesting architecture review for a
+  change that crosses component boundaries, and what the service's
+  `docs/architecture.md` must contain.
 
 ## When to invoke
 
@@ -102,13 +105,13 @@ Auth and deployment sit alongside the data path:
 Classify before choosing a work plan. The class determines which
 responsibilities exist and which repo-local docs should be present.
 
-| Class | Quick sense | Living examples |
-| --- | --- | --- |
-| Native resource service | Owns its data in NATS JetStream KV and exposes full CRUD through a Goa API. | `lfx-v2-project-service`, `lfx-v2-committee-service` |
-| Wrapper resource service | Exposes LFX V2 APIs while an external system remains the source of truth. | `lfx-v2-voting-service`, `lfx-v2-meeting-service`, `lfx-v2-mailing-list-service`, `lfx-v2-survey-service` |
-| Supporting application service | Owns feature-specific behavior or state that is not a generic V2 resource contract. | `lfx-v2-email-service`, `lfx-v2-newsletter-service` |
-| Proxy or consumer service | Thin HTTP or NATS facade over platform plumbing. Does not own a resource type. | `lfx-v2-access-check`, `lfx-v2-auth-service`, `lfx-v2-persona-service` |
-| Platform service | Provides shared platform capability consumed by other services. | `lfx-v2-indexer-service`, `lfx-v2-fga-sync`, `lfx-v2-query-service` |
+| Class                          | Quick sense                                                                         | Living examples                                                                                           |
+|--------------------------------|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
+| Native resource service        | Owns its data in NATS JetStream KV and exposes full CRUD through a Goa API.         | `lfx-v2-project-service`, `lfx-v2-committee-service`                                                      |
+| Wrapper resource service       | Exposes LFX V2 APIs while an external system remains the source of truth.           | `lfx-v2-voting-service`, `lfx-v2-meeting-service`, `lfx-v2-mailing-list-service`, `lfx-v2-survey-service` |
+| Supporting application service | Owns feature-specific behavior or state that is not a generic V2 resource contract. | `lfx-v2-email-service`, `lfx-v2-newsletter-service`                                                       |
+| Proxy or consumer service      | Thin HTTP or NATS facade over platform plumbing. Does not own a resource type.      | `lfx-v2-access-check`, `lfx-v2-auth-service`, `lfx-v2-persona-service`                                    |
+| Platform service               | Provides shared platform capability consumed by other services.                     | `lfx-v2-indexer-service`, `lfx-v2-fga-sync`, `lfx-v2-query-service`                                       |
 
 Living examples are examples, not central owners of implementation truth.
 Concrete behavior belongs in the repo that owns the code.
@@ -249,13 +252,13 @@ The HTTP wrapper over access checks lives in `lfx-v2-access-check`.
 
 Adding or changing an OpenFGA type or relation touches multiple repos.
 
-| Layer | Owner repo | File or surface |
-| --- | --- | --- |
-| OpenFGA authorization model | `lfx-v2-helm` | `charts/lfx-platform/templates/openfga/model.yaml` |
-| Endpoint authorization rules | Owning service repo | `charts/<service>/templates/ruleset.yaml` |
-| Emitted access data | Owning service repo | service publisher code and local contract docs |
-| Generic tuple handling and access checks | `lfx-v2-fga-sync` | handlers and `docs/fga-sync-contract.md` |
-| Deployed values and promotion | `lfx-v2-argocd` | values, ApplicationSets, chart pins |
+| Layer                                    | Owner repo          | File or surface                                    |
+|------------------------------------------|---------------------|----------------------------------------------------|
+| OpenFGA authorization model              | `lfx-v2-helm`       | `charts/lfx-platform/templates/openfga/model.yaml` |
+| Endpoint authorization rules             | Owning service repo | `charts/<service>/templates/ruleset.yaml`          |
+| Emitted access data                      | Owning service repo | service publisher code and local contract docs     |
+| Generic tuple handling and access checks | `lfx-v2-fga-sync`   | handlers and `docs/fga-sync-contract.md`           |
+| Deployed values and promotion            | `lfx-v2-argocd`     | values, ApplicationSets, chart pins                |
 
 Coordination order:
 
@@ -271,18 +274,18 @@ If it does, the envelope design is drifting.
 
 ## Contract owners
 
-| Concern | Owning repo |
-| --- | --- |
-| Product app, Angular SSR, Express BFF, shared package | `lfx-self-serve` |
-| FGA tuple envelope, cache, access-check semantics | `lfx-v2-fga-sync` |
+| Concern                                                       | Owning repo              |
+|---------------------------------------------------------------|--------------------------|
+| Product app, Angular SSR, Express BFF, shared package         | `lfx-self-serve`         |
+| FGA tuple envelope, cache, access-check semantics             | `lfx-v2-fga-sync`        |
 | Indexer envelope, OpenSearch document writes, indexing events | `lfx-v2-indexer-service` |
-| Query API, OpenSearch read behavior, CEL, access filtering | `lfx-v2-query-service` |
-| Access-check HTTP API | `lfx-v2-access-check` |
-| Auth/profile/identity NATS RPC | `lfx-v2-auth-service` |
-| Shared local platform chart and OpenFGA model | `lfx-v2-helm` |
-| Deployed values, chart pins, image tags, ApplicationSets | `lfx-v2-argocd` |
-| Local fixture loading and reset | `lfx-v2-mockdata` |
-| Auth0 tenant control plane | `auth0-terraform` |
+| Query API, OpenSearch read behavior, CEL, access filtering    | `lfx-v2-query-service`   |
+| Access-check HTTP API                                         | `lfx-v2-access-check`    |
+| Auth/profile/identity NATS RPC                                | `lfx-v2-auth-service`    |
+| Shared local platform chart and OpenFGA model                 | `lfx-v2-helm`            |
+| Deployed values, chart pins, image tags, ApplicationSets      | `lfx-v2-argocd`          |
+| Local fixture loading and reset                               | `lfx-v2-mockdata`        |
+| Auth0 tenant control plane                                    | `auth0-terraform`        |
 
 Use `/lfx-skills:lfx` and its repo map when deciding the primary repo for an
 actual edit.
@@ -307,14 +310,14 @@ Read the owning repo before changing a contract shape. For exact current owner
 files, use `/lfx-skills:lfx` and `references/contract-ownership.md`; this skill
 keeps only the architectural ownership split.
 
-| Concern | Owning repo |
-| --- | --- |
-| FGA envelope, tuple format, member operations, cache, access-check semantics | `lfx-v2-fga-sync` |
-| Indexer envelope, OpenSearch document shape, event emission | `lfx-v2-indexer-service` |
-| Query API, pagination over OpenSearch, filters, CEL, access filtering | `lfx-v2-query-service` |
-| Cross-service Helm chart conventions | `lfx-v2-helm` |
-| Shared platform chart and OpenFGA model | `lfx-v2-helm` |
-| Deployed environment values, chart pins, image tags, ApplicationSets | `lfx-v2-argocd` |
+| Concern                                                                      | Owning repo              |
+|------------------------------------------------------------------------------|--------------------------|
+| FGA envelope, tuple format, member operations, cache, access-check semantics | `lfx-v2-fga-sync`        |
+| Indexer envelope, OpenSearch document shape, event emission                  | `lfx-v2-indexer-service` |
+| Query API, pagination over OpenSearch, filters, CEL, access filtering        | `lfx-v2-query-service`   |
+| Cross-service Helm chart conventions                                         | `lfx-v2-helm`            |
+| Shared platform chart and OpenFGA model                                      | `lfx-v2-helm`            |
+| Deployed environment values, chart pins, image tags, ApplicationSets         | `lfx-v2-argocd`          |
 
 ## Chart and deployment ownership
 

@@ -70,11 +70,11 @@ Launch **one independent subagent per reviewer**, all at once, each with
 reviewers always run on Opus, whatever model this main session runs on),
 `run_in_background: true`:
 
-| Reviewer | Loads, with the Skill tool | Covers |
-| --- | --- | --- |
-| general | `/lfx-skills:lfx-general-code-review` | correctness, quality, and this repo's written conventions, style and rules |
-| security | `/lfx-skills:lfx-security-engineer` | OWASP, auth/authz, secrets, input handling, migrations, infra config |
-| kb | the repo's `KB review skill` value | empirical patterns from this repo's `docs/reviews/knowledge-base/` |
+| Reviewer | Loads, with the Skill tool            | Covers                                                                     |
+|----------|---------------------------------------|----------------------------------------------------------------------------|
+| general  | `/lfx-skills:lfx-general-code-review` | correctness, quality, and this repo's written conventions, style and rules |
+| security | `/lfx-skills:lfx-security-engineer`   | OWASP, auth/authz, secrets, input handling, migrations, infra config       |
+| kb       | the repo's `KB review skill` value    | empirical patterns from this repo's `docs/reviews/knowledge-base/`         |
 
 Skip the `kb` row only when the value is `none`. Never merge two roles into
 one subagent, and never let one subagent load two of these skills.
@@ -175,6 +175,21 @@ The round is over. Do not launch the reviewers again on this branch — not on
 the fix commit, not on anything committed after it. Return to the repo's
 `## Pre-PR review` section for what comes next. This skill is not loaded
 again for this branch.
+
+## Architecture document
+
+Check whether the branch adds or changes `docs/architecture.md`
+(`git diff --name-only <base_sha>..HEAD`). If it does, tell the developer
+before the PR opens:
+
+- Open the PR with the `architecture-review` label
+  (`gh pr create --label architecture-review`).
+- Prefer a PR that contains only `docs/architecture.md`. If the branch also
+  changes other files, suggest splitting the document into its own PR.
+- See `/lfx-skills:lfx-architecture-review` for what the document must
+  contain and how the review runs.
+
+This is advice, not a review: it adds no reviewer and no commit.
 
 ## Hard rules
 

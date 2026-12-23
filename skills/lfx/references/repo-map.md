@@ -372,9 +372,9 @@ Route phrases: Intercom, Intercom identity verification, Intercom JWT, identity-
 - Path: `lfx-architecture`
 - GitHub: https://github.com/linuxfoundation/lfx-architecture
 - Owns: Published Architecture Team standards, recommendations, and cross-platform diagrams (LFX data flow, secrets workflows, repository layout best-practices, GTM restrictions, OSS transition checklist, private-key client auth, Postman setup). Read-only reference; no runtime code.
-- Route when the task mentions: architecture standards, architecture review, architecture team, LFX best practices, architecture diagram, secrets workflow standard, repository setup standard, open source transition checklist.
+- Route when the task mentions: architecture standards, architecture team, LFX best practices, architecture diagram, secrets workflow standard, repository setup standard, open source transition checklist.
 - Default peers: none.
-- Handoff: Read `lfx-architecture` references when a contributor needs the canonical LF best practice or platform diagram. Implementation work routes to the owning runtime repo, not here.
+- Handoff: Read `lfx-architecture` references when a contributor needs the canonical LF best practice or platform diagram. Implementation work routes to the owning runtime repo, not here. To request an architecture review, write `docs/architecture.md` or label an epic or PR `architecture-review`, use `/lfx-skills:lfx-architecture-review` instead.
 - Notes: For prototypes, historical migration guides, and scratch material, see the sibling `lfx-architecture-scratch` repo (out of scope for routing in normal sessions).
 
 ## V1 Bridge / Legacy Sync

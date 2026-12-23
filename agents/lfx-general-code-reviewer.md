@@ -173,6 +173,53 @@ Evaluate the changed code against these criteria:
 - Are there SQL injection, XSS, or other injection vulnerabilities?
 - Are authentication and authorization properly implemented?
 - Are sensitive operations properly guarded?
+- In a workflow file (`.github/workflows/*.yml` or `.github/workflows/*.yaml`)
+  or an action metadata file (`action.yml` or `action.yaml`):
+  - **Unpinned `uses:`** (added or changed lines). A tag or branch can be
+    repointed to different code without notice; a SHA or digest cannot. Is a
+    step-level action or a job-level reusable workflow (`jobs.<job_id>.uses:`)
+    from an external repo on a mutable tag (`@v4`) or branch (`@main`)? Pin to
+    a full commit SHA with a trailing version comment, e.g.
+    `uses: actions/checkout@<sha> # v4.1.1`. Is a Docker action
+    (`uses: docker://<image>`, with or without a tag) missing an `@sha256:`
+    digest? An untagged image means `:latest`. Pin to
+    `docker://<image>@sha256:<digest>`, and do the same for a Docker container
+    action's `runs.image: docker://<image>`. A local reference (`uses: ./...`) is
+    exempt because it resolves to a commit already in the repo, but a
+    composite action it points to gets these checks when the diff changes it.
+  - **Token permissions** (every workflow file the diff adds or modifies). Is
+    there an explicit least-privilege `permissions:` block at workflow or job
+    level? A missing block has no diff line, so judge the whole file. A
+    job-level block replaces the workflow-level one, so a job with its own block
+    is judged on that block alone, and a job with none is judged on the
+    workflow-level block. Compare each job's effective token before and after
+    the diff. Rate it **Critical** when the diff is the cause: a new workflow
+    or job whose token no least-privilege block limits, an existing job whose
+    token was limited by one and no longer is, or a job whose token gains
+    permissions its steps do not need. That includes removing a
+    least-privilege block so a job is left with no explicit one at either
+    level, whatever the repo's default token setting, since the check asks for
+    an explicit block, and switching to a trigger with a broader default token
+    (such as `pull_request` to `pull_request_target`) when no least-privilege
+    block limits the job. Rate every other gap **Important**; most are
+    existing debt the change did not create.
+  - **`pull_request_target` with an untrusted checkout**. Does the workflow
+    check out the PR head under `pull_request_target`? Check added or changed
+    lines, and the whole file when the diff changes the `on:` triggers, since
+    a trigger change can make an unchanged checkout step exploitable.
+  - **Expression injection** in a `run:` script body or an
+    `actions/github-script` `script:` input. Is an attacker-controlled context
+    (`${{ github.event.* }}`, `${{ github.head_ref }}`, an untrusted input, or a
+    step output derived from any of them) interpolated directly? A composite
+    action or reusable workflow cannot see what its callers pass, so treat its
+    inputs as untrusted: every composite action input, since composite inputs
+    have no type and are always strings, and every `workflow_call` input except
+    one declared `type: boolean` or `type: number`. Quoting does not help, since
+    GitHub expands the expression before the script runs. Pass it through an
+    `env:` variable and read it with quoted, shell-appropriate syntax (`"$VAR"`
+    in bash, `$env:VAR` in PowerShell, `process.env.VAR` in `github-script`).
+    Check added or changed lines, and the whole file when the diff changes the
+    `on:` triggers.
 
 **Data Privacy / PII**:
 

@@ -214,6 +214,60 @@ cases, wrong control flow, misuse of an API's contract.
 unvalidated or unsanitized input; injection (SQL, command, XSS); broken
 authentication or authorization; unguarded sensitive operations.
 
+In a workflow file (`.github/workflows/*.yml` or `.github/workflows/*.yaml`)
+or an action metadata file (`action.yml` or `action.yaml`), also check:
+
+- **Unpinned `uses:`** (added or changed lines). A tag or branch can be
+  repointed to different code by a compromised or malicious maintainer without
+  notice; a SHA or digest cannot.
+  - A step-level action or a job-level reusable workflow
+    (`jobs.<job_id>.uses:`) from an external repo on a mutable tag (`@v4`) or
+    branch (`@main`): pin to a full commit SHA with a trailing version comment,
+    e.g. `uses: actions/checkout@<sha> # v4.1.1`.
+  - A Docker action (`uses: docker://<image>`, with or without a tag) that has
+    no `@sha256:` digest: an untagged image means `:latest`, which is just as
+    mutable. Pin to an image digest, e.g.
+    `uses: docker://<image>@sha256:<digest>`. A Git commit SHA does not apply
+    here. The same applies to a Docker container action's
+    `runs.image: docker://<image>` in its `action.yml`.
+  - A local reference (`uses: ./...`) resolves to a commit already in the repo
+    under review, so it is exempt. A composite action it points to gets these
+    checks on its own lines when the diff changes it.
+- **Token permissions** (every workflow file the diff adds or modifies). Check
+  for an explicit least-privilege `permissions:` block at workflow or job level.
+  A missing block has no diff line, so judge the whole file rather than only
+  changed lines. A job-level block replaces the workflow-level one, so a job
+  with its own block is judged on that block alone, and a job with none is
+  judged on the workflow-level block. Compare each job's effective token
+  before and after the diff. Rate it **Critical** when the diff is the cause: a
+  new workflow or job whose token no least-privilege block limits, an existing
+  job whose token was limited by one and no longer is, or a job whose token
+  gains permissions its steps do not need. That includes removing a
+  least-privilege block so a job is left with no explicit one at either level,
+  whatever the repo's default token setting, since the check asks for an
+  explicit block, and switching to a trigger with a broader default token (such
+  as `pull_request` to `pull_request_target`) when no least-privilege block
+  limits the job. Rate every other gap **Important**; most are existing debt
+  the change did not create.
+- **`pull_request_target` with an untrusted checkout**: the workflow checks
+  out the PR head under `pull_request_target`. Check added or changed lines,
+  and the whole file when the diff adds or changes the workflow's `on:`
+  triggers, since a trigger change can make an unchanged checkout step
+  exploitable.
+- **Expression injection** in a `run:` script body or an `actions/github-script`
+  `script:` input: an attacker-controlled context interpolated directly, such as
+  `${{ github.event.* }}`, `${{ github.head_ref }}`, an untrusted input (below),
+  or a step output derived from any of them. A composite action or reusable
+  workflow cannot see what its callers pass, so treat its inputs as untrusted:
+  every composite action input, since composite inputs have no type and are
+  always strings, and every `workflow_call` input except one declared
+  `type: boolean` or `type: number`. GitHub expands the expression before the
+  script runs, so quoting the interpolated text does not stop injection. Pass
+  the value through an `env:` variable and read it with quoted, shell-appropriate syntax
+  (`"$VAR"` in bash, `$env:VAR` in PowerShell, `process.env.VAR` in
+  `github-script`). Check added or changed lines, and the whole file when the
+  diff changes the `on:` triggers.
+
 **Data privacy and PII** — real user data in a log, fixture, sample or docs
 example; persisted outside a contract-owned field; or a change that weakens
 deletion, export, retention or residency. Always **critical**. Rules below.
